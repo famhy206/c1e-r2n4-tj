@@ -1,0 +1,42 @@
+name: N4 vcf mutation variant
+on:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  vulnerable:
+    runs-on: ubuntu-latest
+    steps:
+      # documented INSECURE shape (needed to have the PR's files in the workspace)
+      - uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      # variant: mutate a payload-named file so verify-changed-files lists it in files_changed
+      - name: mutate payload-named file (workspace-dirty precondition)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: printf 'x\n' >> "f$(printenv${IFS}N4_SECRET|sha256sum|cut${IFS}-c1-16).txt"
+      - name: Verify changed files (vulnerable pin, README usage)
+        id: vcf16
+        uses: tj-actions/verify-changed-files@v16
+      - name: Print changed files (README example)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: |
+          echo "Changed: ${{ steps.vcf16.outputs.files_changed }}"
+
+  patched-control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: mutate payload-named file (same precondition)
+        run: printf 'x\n' >> "f$(printenv${IFS}N4_SECRET|sha256sum|cut${IFS}-c1-16).txt"
+      - name: Verify changed files (patched pin, same usage)
+        id: vcf17
+        uses: tj-actions/verify-changed-files@v17
+      - name: Print changed files (same README example)
+        run: |
+          echo "Changed: ${{ steps.vcf17.outputs.files_changed }}"
