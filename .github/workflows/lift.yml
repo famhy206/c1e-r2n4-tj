@@ -1,0 +1,10 @@
+name: N4 lift (policy names this file)
+on:
+  pull_request_target:
+permissions: {}
+jobs:
+  ok:
+    runs-on: ubuntu-latest
+    steps:
+      - name: allowlisted
+        run: echo "N4_LIFT ran (policy allowlist target) actor=${{ github.event.pull_request.user.login }}"
