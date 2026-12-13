@@ -1,0 +1,29 @@
+name: N4 github-script interpolated usage
+on:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  interpolated:
+    runs-on: ubuntu-latest
+    steps:
+      - name: unsafe-but-common interpolated usage
+        uses: actions/github-script@v7
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        with:
+          script: |
+            console.log("PR title: ${{ github.event.pull_request.title }}")
+
+  readme-safe-control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: README-documented env indirection
+        uses: actions/github-script@v7
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+          TITLE: ${{ github.event.pull_request.title }}
+        with:
+          script: |
+            console.log("PR title: " + process.env.TITLE)
