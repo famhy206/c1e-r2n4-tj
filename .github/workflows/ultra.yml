@@ -1,0 +1,28 @@
+name: N4 ultralytics-actions
+on:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  vulnerable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ultralytics Actions (vulnerable pin, README usage)
+        uses: ultralytics/actions@v0.0.2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+          N4_MARKER: ULTRA002
+
+  patched-control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ultralytics Actions (patched pin, same usage)
+        uses: ultralytics/actions@v0.0.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+          N4_MARKER: ULTRA003
