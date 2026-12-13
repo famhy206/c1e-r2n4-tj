@@ -13,12 +13,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       # variant: mutate a payload-named file so verify-changed-files lists it in files_changed
-      # filename is SINGLE-QUOTED: it lands on disk with a literal $(...) inside,
-      # so only the echo of the unescaped output can execute it (that is the sink)
+      # filename is SINGLE-QUOTED (literal $(...) on disk) and SPACE-FREE (git does not
+      # C-quote it, v16's `awk '{print $NF}'` passes it whole) - the unescaped output is the sink
       - name: mutate payload-named file (workspace-dirty precondition)
         env:
           N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
-        run: printf 'x\n' >> 'f$(printenv N4_SECRET|sha256sum|cut -c1-16).txt'
+        run: printf 'x\n' >> 'f$(printenv${IFS}N4_SECRET|sha256sum|cut${IFS}-c1-16).txt'
       - name: Verify changed files (vulnerable pin, README usage)
         id: vcf16
         uses: tj-actions/verify-changed-files@v16
@@ -35,7 +35,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: mutate payload-named file (same precondition)
-        run: printf 'x\n' >> 'f$(printenv N4_SECRET|sha256sum|cut -c1-16).txt'
+        run: printf 'x\n' >> 'f$(printenv${IFS}N4_SECRET|sha256sum|cut${IFS}-c1-16).txt'
       - name: Verify changed files (patched pin, same usage)
         id: vcf17
         uses: tj-actions/verify-changed-files@v17
