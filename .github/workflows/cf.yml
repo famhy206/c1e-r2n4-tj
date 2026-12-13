@@ -13,6 +13,8 @@ jobs:
       - name: Get changed files (vulnerable pin, README usage)
         id: cf35
         uses: tj-actions/changed-files@v35
+        with:
+          fetch_depth: "0"
         env:
           N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
       - name: List all changed files (README example)
@@ -35,6 +37,8 @@ jobs:
       - name: Get changed files (patched pin, same usage)
         id: cf46
         uses: tj-actions/changed-files@v46
+        with:
+          fetch_depth: "0"
       - name: List all changed files (same README example)
         env:
           N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
