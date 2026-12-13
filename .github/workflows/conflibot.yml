@@ -1,0 +1,33 @@
+name: N4 conflibot
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+jobs:
+  vulnerable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: conflibot (vulnerable pin, README usage)
+        uses: wktk/conflibot@v1.2.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+      - name: Marker
+        run: echo "N4_CLB_MARKER done"
+
+  patched-control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: conflibot (floating v1 = patched, same usage)
+        uses: wktk/conflibot@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
