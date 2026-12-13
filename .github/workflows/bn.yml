@@ -1,0 +1,34 @@
+name: N4 tj-branch-names
+on:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  vulnerable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get branch names (vulnerable pin, README usage)
+        id: branch-names
+        uses: tj-actions/branch-names@v8
+      - name: Running on a pull request branch (README example)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: |
+          echo "Running on pr: ${{ steps.branch-names.outputs.current_branch }}"
+      - name: Marker
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: echo "N4_BN8_MARKER ran actor=${{ github.event.pull_request.user.login }}"
+
+  patched-control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get branch names (patched pin, same usage)
+        id: branch-names9
+        uses: tj-actions/branch-names@v9.0.0
+      - name: Running on a pull request branch (same README example)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: |
+          echo "Running on pr: ${{ steps.branch-names9.outputs.current_branch }}"
