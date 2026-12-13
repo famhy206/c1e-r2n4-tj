@@ -1,0 +1,20 @@
+name: N4 pull_request baseline (no elevated trust)
+on:
+  pull_request:
+permissions: {}
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: no secret expected
+        env:
+          N4_SECRET: ""
+        run: echo "N4_BASELINE event=pull_request secret_len=${#N4_SECRET} actor=${{ github.event.pull_request.user.login }}"
+      - name: same action sink under pull_request (branch-names v8)
+        uses: tj-actions/branch-names@v8
+        id: bnbase
+      - name: README example under pull_request
+        env:
+          N4_SECRET: ""
+        run: |
+          echo "Running on pr: ${{ steps.bnbase.outputs.current_branch }}"
