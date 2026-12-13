@@ -1,0 +1,44 @@
+name: N4 tj-changed-files
+on:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  vulnerable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout base (README usage prerequisite)
+        uses: actions/checkout@v4
+      - name: Get changed files (vulnerable pin, README usage)
+        id: cf35
+        uses: tj-actions/changed-files@v35
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+      - name: List all changed files (README example)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: |
+          for file in ${{ steps.cf35.outputs.all_changed_files }}; do
+            echo "N4_CF35_CHANGED file=$file"
+          done
+      - name: Marker
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: echo "N4_CF35_MARKER ran actor=${{ github.event.pull_request.user.login }}"
+
+  patched-control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout base
+        uses: actions/checkout@v4
+      - name: Get changed files (patched pin, same usage)
+        id: cf46
+        uses: tj-actions/changed-files@v46
+      - name: List all changed files (same README example)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: |
+          for file in ${{ steps.cf46.outputs.all_changed_files }}; do
+            echo "N4_CF46_CHANGED file=$file"
+          done
