@@ -1,0 +1,25 @@
+name: N4 pf-control
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  pf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: filter
+        uses: dorny/paths-filter@v3.0.2
+        with:
+          filters: |
+            src:
+              - '**'
+      - name: sink-shaped loop over escaped output
+        run: |
+          echo "N4_PF count=${{ steps.filter.outputs.src_count }}"
+          for file in ${{ steps.filter.outputs.src_files }}; do
+            echo "N4_PF file=$file"
+          done
