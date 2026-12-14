@@ -1,0 +1,69 @@
+name: N4 cf35-var
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  vA-head-checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: v35 with explicit sha input, head checked out
+        id: cfvA
+        uses: tj-actions/changed-files@v35
+        with:
+          sha: ${{ github.event.pull_request.head.sha }}
+          fetch_depth: "0"
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+      - name: README loop (unescaped output)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: |
+          for file in ${{ steps.cfvA.outputs.all_changed_files }}; do
+            echo "N4_CF35_VA file=$file"
+          done
+  vB-explicit-shas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: v35 with explicit base_sha+sha inputs
+        id: cfvB
+        uses: tj-actions/changed-files@v35
+        with:
+          base_sha: ${{ github.event.pull_request.base.sha }}
+          sha: ${{ github.event.pull_request.head.sha }}
+          fetch_depth: "0"
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+      - name: README loop (unescaped output)
+        env:
+          N4_SECRET: ${{ secrets.N4_DEMO_SECRET }}
+        run: |
+          for file in ${{ steps.cfvB.outputs.all_changed_files }}; do
+            echo "N4_CF35_VB file=$file"
+          done
+  v46-control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: v46 same explicit inputs (escaped output control)
+        id: cfv46
+        uses: tj-actions/changed-files@v46
+        with:
+          base_sha: ${{ github.event.pull_request.base.sha }}
+          sha: ${{ github.event.pull_request.head.sha }}
+          fetch_depth: "0"
+      - name: README loop
+        run: |
+          for file in ${{ steps.cfv46.outputs.all_changed_files }}; do
+            echo "N4_CF46_C file=$file"
+          done
